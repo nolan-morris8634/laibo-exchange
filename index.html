@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>莱博交易所 LAIBO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b14;color:white;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:18px;background:#111629;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:24px;font-weight:bold;color:#9b6cff}
+button{border:0;border-radius:9px;padding:12px 18px;background:#713cff;color:white;font-weight:bold}
+nav{display:flex;justify-content:space-around;background:#111629;padding:15px 3px;position:sticky;top:0}
+nav button{background:transparent;padding:8px;color:#aaa}
+nav button.active{color:#a77bff}
+main{padding:16px;max-width:850px;margin:auto}
+h2{font-size:21px}
+.card{background:#151c2e;padding:17px;border-radius:13px;margin:14px 0}
+.price{font-size:30px;font-weight:bold;margin:12px 0}
+.green{color:#00d99a}
+.red{color:#ff526d}
+.row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid #293149}
+input,select{width:100%;padding:14px;background:#0b1120;color:white;border:1px solid #34405a;border-radius:8px;margin:8px 0}
+.action{width:100%;margin-top:12px}
+.small{color:#8d99ae;font-size:13px}
+.page{display:none}
+.page.active{display:block}
+footer{text-align:center;color:#68738b;padding:30px;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">◆ 莱博 LAIBO</div>
+<div><button onclick="alert('模拟账户，请勿存入真实资金')">登录</button></div>
+</header>
+
+<nav>
+<button class="active" onclick="show('home',this)">首页</button>
+<button onclick="show('market',this)">行情</button>
+<button onclick="show('trade',this)">交易</button>
+<button onclick="show('assets',this)">资产</button>
+</nav>
+
+<main>
+<section id="home" class="page active">
+<div class="card">
+<p class="small">LAIBO DIGITAL ASSET EXCHANGE</p>
+<h2>欢迎来到莱博交易所</h2>
+<p>探索数字资产世界</p>
+<h2 style="color:#a77bff">安全 · 专业 · 高效</h2>
+<button onclick="show('market')">查看数字行情 →</button>
+</div>
+<h2>热门币种</h2>
+<div id="homeCoins"></div>
+</section>
+
+<section id="market" class="page">
+<h2>数字货币行情</h2>
+<p class="small">演示价格，并非实时市场数据</p>
+<div id="marketCoins"></div>
+</section>
+
+<section id="trade" class="page">
+<h2>模拟交易</h2>
+<div class="card">
+<p class="small">当前交易对</p>
+<select id="coin">
+<option value="BTC">BTC / USDT</option>
+<option value="ETH">ETH / USDT</option>
+<option value="SOL">SOL / USDT</option>
+</select>
+<p>模拟参考价格</p>
+<div class="price" id="tradePrice">$90000</div>
+<p class="small">模拟交易，不连接真实交易市场</p>
+<p>交易数量</p>
+<input id="amount" type="number" placeholder="输入购买数量">
+<button class="action" onclick="buy()">模拟买入</button>
+<button class="action" style="background:#e34d69" onclick="sell()">模拟卖出</button>
+<p id="result" class="green"></p>
+</div>
+</section>
+
+<section id="assets" class="page">
+<h2>我的资产</h2>
+<div class="card">
+<p class="small">模拟账户总资产</p>
+<div class="price" id="balance">10,000.00 USDT</div>
+<p class="small">初始演示资金，不是真实资产</p>
+</div>
+<div class="card">
+<h3>账户说明</h3>
+<p>账户类型：模拟账户</p>
+<p>真实充值：未开放</p>
+<p>真实提现：未开放</p>
+</div>
+</section>
+</main>
+
+<footer>
+莱博 LAIBO · 模拟交易演示平台<br>
+本平台不提供真实数字资产交易或资金服务
+</footer>
+
+<script>
+const prices={BTC:90000,ETH:3000,SOL:140};
+let balance=10000;
+let holdings={BTC:0,ETH:0,SOL:0};
+function money(n){return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function render(){
+let html='';
+for(let c in prices){
+html+=`<div class="card"><div class="row"><b>${c}/USDT</b><b>$${money(prices[c])}</b></div><p class="small">演示行情 · 模拟数据</p></div>`;
+}
+document.getElementById('homeCoins').innerHTML=html;
+document.getElementById('marketCoins').innerHTML=html;
+document.getElementById('balance').innerText=money(balance)+' USDT';
+document.getElementById('tradePrice').innerText='$'+money(prices[document.getElementById('coin').value]);
+}
+function show(id,btn){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+if(btn)btn.classList.add('active');
+render();
+}
+document.getElementById('coin').onchange=render;
+function buy(){
+let c=document.getElementById('coin').value;
+let n=Number(document.getElementById('amount').value);
+let cost=n*prices[c];
+if(!n||n<=0)return alert('请输入正确数量');
+if(cost>balance)return alert('模拟余额不足');
+balance-=cost;holdings[c]+=n;
+document.getElementById('result').innerText='模拟买入成功！';
+render();
+}
+function sell(){
+let c=document.getElementById('coin').value;
+let n=Number(document.getElementById('amount').value);
+if(!n||n<=0)return alert('请输入正确数量');
+if(n>holdings[c])return alert('持仓数量不足');
+holdings[c]-=n;balance+=n*prices[c];
+document.getElementById('result').innerText='模拟卖出成功！';
+render();
+}
+render();
+</script>
+</body>
+</html>
